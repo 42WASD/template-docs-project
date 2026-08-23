@@ -39,13 +39,28 @@ your docs's own edits. **This is on-demand, not automatic.**
 ## Adopt an existing repo (e.g. `ubuntu-server-iac`)
 
 Repos created before Copier (or via "Use this template") have no answers file.
-Adopt them without clobbering existing files:
+Adopt them without clobbering existing files by adding just the **handshake**
+answers file, then commit it. This makes `copier update` work with your
+existing layout and never touches your files:
 
 ```bash
-copier copy --defaults --overwrite=false gh:42WASD/template-docs-project .
-git status   # review: adds .copier-answers.yml + missing template files only
-git commit
+# run from the repo you want to adopt (must be a clean git worktree)
+cat > .copier-answers.yml <<'EOF'
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: <TEMPLATE_COMMIT_SHA>     # e.g. c829363 — run: gh repo view 42WASD/template-docs-project --json pushedAt (or use HEAD)
+_src_path: gh:42WASD/template-docs-project
+project_name: <your repo name>
+project_slug: <your repo slug>
+org: 42WASD
+author: <your github handle>
+EOF
+git add .copier-answers.yml && git commit -m "adopt copier template"
 ```
+
+> **Note:** `copier copy --defaults --overwrite=false` does **not** work — Copier
+> treats `--overwrite` as a bare flag, so `--overwrite=false` merely prints help
+> and exits without copying anything. The handshake-file method above is the
+> reliable non-destructive adoption.
 
 After that, `copier update` works normally.
 
