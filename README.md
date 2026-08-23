@@ -22,7 +22,7 @@ later `copier update`):
 
 ```bash
 uv tool install copier
-copier create gh:42WASD/template-docs-project ./my-project
+copier copy gh:42WASD/template-docs-project ./my-project
 cd my-project/projects && uv sync
 ```
 
