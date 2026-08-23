@@ -5,8 +5,9 @@ Single-Source-of-Truth (SSOT) manifest. It turns the bugs that used to be found
 by manually re-reading files into **automated failures** that run every commit.
 
 This template is a **generalized copy** of the toolkit used in the
-`ubuntu-server-iac` project. Wherever you see `<YOUR_PROJECT>` / `<YOUR_ORG>` /
-`<YOUR_NAME>`, replace them with your project's values.
+`ubuntu-server-iac` project. It is generated with Copier; your project name,
+slug, org, and author are already filled in. Generated files declare their
+Copier provenance at the top.
 
 ## The problem it solves
 
@@ -134,3 +135,23 @@ from list position, never stored in page files. To insert/remove/reorder:
 Everything else — nav, implementation progress, numbering — updates itself and
 is proven correct by the toolkit. Two phases can never collide because numbers
 come from position, not from hand-written values in page frontmatter.
+
+---
+
+## Plugin philosophy: lean by default
+
+The template deliberately ships **only** the plugins the toolkit needs:
+`search`, `minify`, and `git-revision-date-localized`. That keeps the
+verification surface small and the build fast.
+
+Resist adding plugins (diagrams, table-readers, macros, blogs, i18n, etc.) to
+the **template**. Each extra plugin:
+
+- adds a dependency and a failure surface,
+- may emit warnings that conflict with `--strict`,
+- gets propagated to *every* downstream project via `copier update`.
+
+Instead, **add plugins per-project** when a real need appears, then document
+them in the project's own `mkdocs.yml` and `projects/pyproject.toml`. This
+keeps the shared template lean and trustworthy while still allowing individual
+projects to grow.

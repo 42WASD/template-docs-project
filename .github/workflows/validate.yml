@@ -1,0 +1,46 @@
+name: Validate Template
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "template/**"
+      - "copier.yaml"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history for the git-revision-date plugin
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Copier
+        run: uv tool install copier
+
+      - name: Render template to a scratch dir
+        run: uv tool run copier copy --defaults . /tmp/render
+
+      - name: Initialize git in the rendered project
+        working-directory: /tmp/render
+        run: |
+          git init -q
+          git config user.email "ci@example.com"
+          git config user.name "CI"
+          git add -A
+          git commit -qm init
+
+      - name: Sync rendered project deps
+        working-directory: /tmp/render/projects
+        run: uv sync
+
+      - name: Verify rendered project (layers 1-4)
+        working-directory: /tmp/render
+        run: bash scripts/docs/verify.sh

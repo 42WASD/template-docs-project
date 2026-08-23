@@ -1,12 +1,15 @@
+# Copier
+.copier-answers.yml
+
+# MkDocs build output (template repo's own demo site)
+site/
+
 # Python / uv
 projects/.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
-
-# MkDocs build output
-site/
 
 # OS / editor
 .DS_Store

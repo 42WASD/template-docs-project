@@ -1,79 +1,71 @@
-# <YOUR_PROJECT> Docs Template
+# template-docs-project
 
-A ready-made GitHub **template repository** for any project that wants
-MkDocs + Material documentation built on a **Single-Source-of-Truth (SSOT)**
-reading-order manifest, guarded by a deterministic verification toolkit that
-runs in CI.
+A Copier + GitHub template for MkDocs documentation built with a
+**Single-Source-of-Truth (SSOT)** reading-order manifest, guarded by a
+deterministic verification toolkit that runs in CI.
 
-> **Use this template** → GitHub → **"Use this template"** → creates a new repo
-> with everything pre-wired. Then replace the `<YOUR_*>` placeholders and add
-> your content.
+**This repo is the template itself.** The actual scaffolding copied downstream
+lives in [`template/`](template/) (`_subdirectory` in
+[`copier.yaml`](copier.yaml)). The repo root holds only the Copier config +
+this guide. CI validates the template end-to-end (render → sync → verify) on
+every change.
 
-## Why this exists
+## Create a NEW project
 
-Docs that rely on hand-written numbering and manual checks drift and break
-*silently*: two pages both claiming "Phase 3", a broken link, an orphaned page,
-or generator output that no longer matches the committed files. This template
-solves that by making **every number derived** from a single manifest and
-turning every failure mode into an **automated CI failure**.
+**Option A — "Use this template"** (simplest; no Copier answers, so it can't
+later `copier update`):
 
-## What you get
+1. Click **Use this template** → your new repo.
+2. Replace placeholders, add content, run `scripts/docs/verify.sh`.
 
-| Piece | Purpose |
-|---|---|
-| `mkdocs.yml` | MkDocs + Material config, with a `validation:` block so `--strict` catches broken links/anchors/orphans |
-| `docs/reference-design/_sequence.yaml` | **SSOT** — the only place reading order is defined |
-| `scripts/docs/` | Generators + a one-command `verify.sh` pipeline |
-| `projects/` | `uv` Python env with the test suite |
-| `.github/workflows/docs.yml` | Runs the whole toolkit, then deploys to GitHub Pages |
-
-## Quick start
+**Option B — Copier (recommended)** — records answers so future updates work:
 
 ```bash
-# 1. Rename your project in the placeholders:
-#    - mkdocs.yml:  <YOUR_ORG>, <YOUR_PROJECT>, <YOUR_NAME>
-#    - projects/pyproject.toml: name / description
-#    - docs/index.md + README: headings
-
-# 2. Install deps
-cd projects && uv sync
-
-# 3. Run the one-command toolkit (validate -> tests -> strict build)
-bash scripts/docs/verify.sh
+uv tool install copier
+copier create gh:42WASD/template-docs-project ./my-project
+cd my-project/projects && uv sync
 ```
 
-## The SSOT manifest
+## Update an existing project
 
-`docs/reference-design/_sequence.yaml` is the single source of truth. All
-numerals (I, II, III…) and phase numbers (1, 2, 3…) are **derived from list
-position** — never stored in page files. To insert/remove/reorder, edit that
-one file and re-run `bash scripts/docs/verify.sh`.
+```bash
+copier update --yes .
+```
 
-## Read the technique
+Copier reads `.copier-answers.yml` (records the exact template commit) and
+does a **3-way merge** — bringing in template improvements without overwriting
+your docs's own edits. **This is on-demand, not automatic.**
 
-`scripts/docs/README.md` — the full technique, the 4 verification layers, and
-how to add new checks.
+## Adopt an existing repo (e.g. `ubuntu-server-iac`)
+
+Repos created before Copier (or via "Use this template") have no answers file.
+Adopt them without clobbering existing files:
+
+```bash
+copier copy --defaults --overwrite=false gh:42WASD/template-docs-project .
+git status   # review: adds .copier-answers.yml + missing template files only
+git commit
+```
+
+After that, `copier update` works normally.
+
+## Template development
+
+```bash
+tmp=$(mktemp -d)
+copier copy --defaults gh:42WASD/template-docs-project "$tmp"
+cd "$tmp/projects" && uv sync
+cd "$tmp" && bash scripts/docs/verify.sh
+```
 
 ## Layout
 
 ```
-mkdocs.yml                      # config + validation block
-docs/
-  index.md
-  reference-design/
-    _sequence.yaml              # SSOT manifest
-    <part>/<section>/index.md   # content pages
-  implementation/
-    progress.yaml               # status per phase
-    index.md                    # generated progress page
-scripts/docs/
-  docs_manifest.py              # loader + structural validation
-  docs-generate-nav.py          # nav generator
-  docs-generate-implementation.py
-  verify.sh                     # one-command pipeline
-  README.md                     # the technique guide
-projects/
-  pyproject.toml                # uv + pytest
-  tests/                        # golden + parity tests
-.github/workflows/              # CI: verify + deploy pages
+copier.yaml             # Copier questions + _subdirectory: template
+template/               # the scaffolding copied downstream
+  mkdocs.yml.jinja
+  docs/…
+  projects/…            # uv + pytest verification suite
+  scripts/docs/…        # toolkit + verify.sh
+  .github/workflows/…   # CI
 ```

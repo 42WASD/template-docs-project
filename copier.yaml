@@ -1,0 +1,43 @@
+# Copier template configuration.
+#
+# `_subdirectory: template` means the actual scaffolding that gets copied
+# downstream lives in the `template/` subdirectory. The repository root holds
+# only this config + this repo's own documentation, so the template repo can
+# also host a live demo of itself without polluting what downstream gets.
+#
+# Usage from a NEW project:
+#   copier copy gh:42WASD/template-docs-project ./my-project
+# Usage to UPDATE an already-generated project:
+#   copier update -d my-project/   (reads .copier-answers.yml)
+#
+# All *.jinja files under template/ are rendered with Jinja2 and the answers
+# below. Everything else is copied verbatim.
+_subdirectory: template
+_templates_suffix: .jinja
+
+# --- Questions asked when generating a project ---
+
+project_name:
+  type: str
+  help: Human-readable project name (e.g. "Ubuntu Server IAC").
+  default: "My Project"
+
+project_slug:
+  type: str
+  help: URL/slug for the project (e.g. "my-project"). Defaults to a slugified project name.
+  default: "{{ project_name|lower|replace(' ', '-') }}"
+
+org:
+  type: str
+  help: GitHub organization or owner (e.g. "42WASD").
+  default: "github.com"
+
+author:
+  type: str
+  help: Primary author name.
+  default: "Your Name"
+
+# --- Settings ---
+# The generated .copier-answers.yml records which template commit was used,
+# enabling `copier update` to do a 3-way merge later.
+_answers_file: .copier-answers.yml
