@@ -19,21 +19,27 @@ Do **not** hand-edit generated output (`mkdocs.yml` nav block,
 `docs/implementation/index.md`) or add number prefixes to page H1s — the
 generators own those.
 
-## Always run the verification pipeline
+## Always run the verification pipeline — MANDATORY before commit
 
-- After **any** change to docs, the manifest, a generator, or `mkdocs.yml`, run:
+- **Before committing ANY change** to docs, the manifest, a generator, or
+  `mkdocs.yml`, you MUST run the full verification pipeline and it MUST pass:
 
   ```bash
   bash scripts/docs/verify.sh          # full: validate -> tests -> strict build
   bash scripts/docs/verify.sh --stage  # skip the slow mkdocs build (fast)
   ```
 
-  This is exactly what CI runs, so **local = CI**.
+  This is exactly what CI runs, so **local = CI**. A change is not "done" until
+  `verify.sh` reports **`VERIFY OK`**. Never commit, open a PR, or push if the
+  pipeline fails or was skipped.
 - The **golden test** asserts generators are idempotent: it fails if committed
   generated output (`mkdocs.yml` nav, `docs/implementation/index.md`) doesn't
   match what the generators produce. When you edit the manifest or a generator,
   you must regenerate and **commit the regenerated output together** with the
   change.
+- If you only changed docs/markdown and want a fast loop before the final
+  `verify.sh`, you may run `verify.sh --stage`; but the **full** `verify.sh`
+  must still pass once before committing.
 
 ## Python environment — always use uv
 
