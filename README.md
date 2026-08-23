@@ -39,30 +39,36 @@ your docs's own edits. **This is on-demand, not automatic.**
 ## Adopt an existing repo (e.g. `ubuntu-server-iac`)
 
 Repos created before Copier (or via "Use this template") have no answers file.
-Adopt them without clobbering existing files by adding just the **handshake**
-answers file, then commit it. This makes `copier update` work with your
-existing layout and never touches your files:
+Copier supports applying a template **over a preexisting project** directly
+(`copier copy <template> .`). It will report every template file that collides
+with an existing file and ask whether to overwrite it — answer **`no`** to keep
+your richer, project-specific content, **`yes`** to import the template's
+version. New template files not already present are created automatically.
 
 ```bash
 # run from the repo you want to adopt (must be a clean git worktree)
-cat > .copier-answers.yml <<'EOF'
-# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: <TEMPLATE_COMMIT_SHA>     # e.g. 866a498 — get current: cd template-docs-project && git rev-parse HEAD
-_src_path: gh:42WASD/template-docs-project
-project_name: <your repo name>
-project_slug: <your repo slug>
-org: 42WASD
-author: <your github handle>
-EOF
-git add .copier-answers.yml && git commit -m "adopt copier template"
+copier copy --defaults gh:42WASD/template-docs-project .
+#   "conflict  <file> ? Overwrite <file>? [yes/no]"
+#     -> no  = keep your existing file (project-specific content)
+#     -> yes = import the template's version (shared toolkit files)
+git status          # review every change
+git commit
 ```
+
+> **Do NOT hand-write a `.copier-answers.yml`.** The official docs explicitly
+> warn: *"Never change the answers file manually. This will trick Copier,
+> making it believe that those modified answers produced the current
+> subproject... This is an unsupported way to update."* A hand-rolled answers
+> file with no generation history makes `copier update` treat the template as a
+> fresh copy and **overwrite** your files. Adoption must go through `copier
+> copy` so Copier records real answers.
 
 > **Note:** `copier copy --defaults --overwrite=false` does **not** work — Copier
 > treats `--overwrite` as a bare flag, so `--overwrite=false` merely prints help
-> and exits without copying anything. The handshake-file method above is the
-> reliable non-destructive adoption.
+> and exits without copying anything. Answer the per-file prompts instead.
 
-After that, `copier update` works normally.
+After adoption, `copier update` (only after a real `copier copy` established
+the answers file) applies 3-way merges safely.
 
 ## Template development
 
