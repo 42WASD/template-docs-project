@@ -41,6 +41,14 @@ jobs:
         working-directory: /tmp/render/projects
         run: uv sync
 
+      - name: Regenerate nav + implementation (golden)
+        working-directory: /tmp/render
+        run: |
+          python3 scripts/docs/docs-generate-nav.py
+          python3 scripts/docs/docs-generate-implementation.py
+          git add -A
+          git commit -qm "regenerate committed output"
+
       - name: Verify rendered project (layers 1-4)
         working-directory: /tmp/render
         run: bash scripts/docs/verify.sh
