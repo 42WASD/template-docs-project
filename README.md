@@ -47,7 +47,7 @@ existing layout and never touches your files:
 # run from the repo you want to adopt (must be a clean git worktree)
 cat > .copier-answers.yml <<'EOF'
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: <TEMPLATE_COMMIT_SHA>     # e.g. c829363 — run: gh repo view 42WASD/template-docs-project --json pushedAt (or use HEAD)
+_commit: <TEMPLATE_COMMIT_SHA>     # e.g. 866a498 — get current: cd template-docs-project && git rev-parse HEAD
 _src_path: gh:42WASD/template-docs-project
 project_name: <your repo name>
 project_slug: <your repo slug>
