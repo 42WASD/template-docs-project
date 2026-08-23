@@ -1,0 +1,119 @@
+# Template docs project — MkDocs config, SSOT reading order.
+#
+# USAGE: Replace every "<YOUR_...>" placeholder with your project's values,
+# then add your content under docs/. Read scripts/docs/README.md (the SSOT
+# technique) before adding content.
+site_name: <YOUR_PROJECT> Docs
+site_description: Documentation for <YOUR_PROJECT>.
+site_author: <YOUR_NAME>
+site_url: https://<YOUR_ORG>.github.io/<YOUR_PROJECT>/
+
+# Do not publish runbook source files; they are embedded into the
+# Implementation page by the generator.
+exclude_docs: |
+  implementation/_runbook/
+
+# Repository Integration
+repo_name: <YOUR_ORG>/<YOUR_PROJECT>
+repo_url: https://github.com/<YOUR_ORG>/<YOUR_PROJECT>
+edit_uri: edit/main/docs/
+
+# Theme Configuration
+theme:
+  name: material
+  language: en
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+
+# >>> nav-autogen (generated) >>>
+nav:
+- Home: index.md
+- Reference Design:
+  - Overview: reference-design/index.md
+  - I — Understand the system:
+    - Overview: reference-design/01-understand-the-system/index.md
+    - The one-sentence idea: reference-design/01-understand-the-system/the-one-sentence-idea/index.md
+    - The target architecture: reference-design/01-understand-the-system/the-target-architecture/index.md
+  - II — Step-by-step implementation:
+    - Overview: reference-design/02-step-by-step-implementation/index.md
+    - Phase 0 — Create the project repository: reference-design/02-step-by-step-implementation/create-the-project-repository/index.md
+    - Phase 1 — Set up the toolchain: reference-design/02-step-by-step-implementation/set-up-the-toolchain/index.md
+    - Phase 2 — First deliverable: reference-design/02-step-by-step-implementation/first-deliverable/index.md
+- Implementation:
+  - Progress: implementation/index.md
+# <<< nav-autogen (generated) <<<
+
+# Extra stylesheets
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+# Plugins
+plugins:
+  - search
+  - minify:
+      minify_html: true
+
+# Strict link/anchor/orphan validation (Layer 4 of the verification toolkit).
+validation:
+  nav:
+    omitted_files: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    absolute_links: warn
+    unrecognized_links: warn
+  anchors: warn
