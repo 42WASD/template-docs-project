@@ -1,0 +1,66 @@
+# Live-state expectations — the single source of truth for doc-impact probes.
+#
+# Each entry asserts ONE documented claim about live state (a host, a cluster,
+# a service). The pytest engine (projects/tests/test_doc_impact.py) interprets
+# this file; adding a check here is data, not code.
+#
+# THIS FILE SHIPS WITH PLACEHOLDER ENTRIES showing every probe type — replace
+# them with claims that are true for YOUR project. Delete anything irrelevant.
+#
+# Fields:
+#   id:         stable probe name (shows in pytest output)
+#   probe:      probe type (see engine): command|file_contains|service_active|
+#               swap_active|vg_present|kubectl_json|nodeport_owner|ssh
+#   expect:     expected value (type depends on probe)
+#   docs:       docs to fix if this drifts (paths relative to repo root)
+#   quick:      true = included in the fast battery (pytest -m quick)
+#   skip:       optional reason to disable a probe temporarily
+#
+# Comparison rules:
+#   command        exact string match of last stdout line (stripped)
+#   file_contains  substring present in file
+#   service_active "active"/"inactive"
+#   swap_active    "active"/"inactive"
+#   vg_present     VG name exists in `vgs` output
+#   kubectl_json   expect: {dotted.path -> expected}; "ready" = Node Ready
+#                  condition; trailing "*" = startswith match
+#   nodeport_owner expect: "namespace/name" owning that nodePort
+#   ssh            expect: exact stdout; auto-SKIPS if host unreachable
+
+checks:
+  # ---- examples for each probe type — REPLACE with your own claims ----
+
+  - id: example-service-running
+    probe: service_active
+    service: sshd                      # <- any systemd unit your docs mention
+    expect: active
+    docs:
+      - docs/reference-design/
+    quick: true
+
+  - id: example-command-output
+    probe: command
+    command: sysctl -n net.ipv4.ip_forward
+    expect: "1"
+    docs:
+      - docs/reference-design/
+    quick: true
+
+  - id: example-config-file
+    probe: file_contains
+    path: /etc/os-release
+    expect: ID=ubuntu
+    docs:
+      - docs/reference-design/
+    quick: true
+
+  # kubernetes example (delete if your project has no cluster):
+  - id: example-cluster-nodes-ready
+    probe: kubectl_json
+    resource: nodes
+    select: ""                          # "" = first node; or an exact name
+    expect:
+      ready: "True"
+    docs:
+      - docs/reference-design/
+    quick: false

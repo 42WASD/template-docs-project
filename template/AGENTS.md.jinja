@@ -68,10 +68,15 @@ scripts/docs/
   docs-generate-nav.py          # nav generator (SSOT-driven)
   docs-generate-implementation.py
   verify.sh                     # one-command pipeline (local = CI)
+  doc-impact/                   # doc-vs-reality toolkit (see Doc-impact rule)
+    impact_search.py            # smart diff: change summary -> docs to review
+    doc-index.py                # committed FTS5 index build/sync/status
+    live-expectations.yaml      # declarative live-state claims (EDIT THIS)
+    doc-index.db                # committed SQLite index (auto-updated)
   README.md                     # the full technique guide
 projects/
-  pyproject.toml                # uv + pytest
-  tests/                        # golden + parity tests
+  pyproject.toml                # uv + pytest (+ testinfra, rank-bm25)
+  tests/                        # golden + parity + doc-impact tests
 .github/workflows/              # CI: verify + deploy pages
 ```
 
@@ -99,6 +104,55 @@ interactively.
 2. Otherwise add a deterministic `test_*` in `projects/tests/`.
 3. For link/anchor/orphan concerns, tune the `validation:` block in
    `mkdocs.yml` instead of writing Python.
+
+## Doc-impact — check docs for staleness after live commands
+
+If this project documents **live infrastructure** (a host, a cluster,
+services), docs can drift from reality whenever commands change that state.
+The toolkit ships a two-part defense:
+
+**1. Smart diff — find the docs a change touches.** Hybrid retrieval
+(FTS5 BM25 + RapidFuzz fuzzy matching) over a **committed SQLite index**
+(`scripts/docs/doc-impact/doc-index.db` — ships in the repo, so clones get
+it free). Given a free-text change summary it returns the pages that talk
+about the same things, even when wording differs:
+
+```bash
+cd projects
+uv run python ../scripts/docs/doc-impact/impact_search.py \
+  "renamed the database volume, recreated the storage class"
+```
+
+The index self-updates: a post-commit hook (`scripts/docs/doc-impact/`
++ `.githooks/`) resyncs it whenever a commit touches `docs/`. Enable once
+per clone:
+
+```bash
+bash scripts/docs/doc-impact/setup-git-hooks.sh
+```
+
+Keep the index fresh manually if needed: `python3
+scripts/docs/doc-impact/doc-index.py sync` (incremental, ~0.2s) or `status`
+to check freshness.
+
+**2. Regression battery — deterministic live-state claims.** Each documented
+persistent claim is one declarative entry in
+`scripts/docs/doc-impact/live-expectations.yaml` (probe type, expected
+value, docs to fix), asserted live by `projects/tests/test_doc_impact.py`
+(pytest + testinfra):
+
+```bash
+cd projects
+uv run pytest tests/test_doc_impact.py -q -m quick   # fast host-only battery
+uv run pytest tests/test_doc_impact.py -q            # full probe (network targets)
+```
+
+**Edit `live-expectations.yaml` to fit your project** — the shipped entries
+are placeholders demonstrating every probe type (`command`,
+`file_contains`, `service_active`, `swap_active`, `vg_present`,
+`kubectl_json`, `nodeport_owner`, `ssh`). Adding a claim is a YAML entry,
+never code. Failing tests name the docs to fix — update them in the same
+turn, then re-run until green.
 
 ## Plugin philosophy
 

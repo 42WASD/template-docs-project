@@ -79,6 +79,27 @@ cd "$tmp/projects" && uv sync
 cd "$tmp" && bash scripts/docs/verify.sh
 ```
 
+## The doc-impact toolkit (doc-vs-reality)
+
+Beyond build-time validation, the template ships a runtime defense for
+projects that document **live infrastructure**: docs drift when commands
+change the world they describe.
+
+- `template/scripts/docs/doc-impact/impact_search.py` — "smart diff":
+  describe a change in free text, get back the docs to review. Hybrid
+  FTS5-BM25 + fuzzy retrieval over a **committed SQLite index**
+  (`doc-index.db`), so clones get the index free and it self-updates via a
+  post-commit hook (`setup-git-hooks.sh`, once per clone).
+- `template/scripts/docs/doc-impact/live-expectations.yaml` +
+  `template/projects/tests/test_doc_impact.py` — declarative live-state
+  claims (pytest + testinfra). `pytest -m quick` = fast host-only battery;
+  full run adds network targets. Ships with placeholder entries
+  demonstrating all 8 probe types — downstream projects edit the YAML, not
+  code.
+
+Validation rule for changing these: render the template to a temp dir,
+`uv sync`, run the battery, and ensure `verify.sh` still passes.
+
 ## Layout
 
 ```
@@ -87,6 +108,6 @@ template/               # the scaffolding copied downstream
   mkdocs.yml.jinja
   docs/…
   projects/…            # uv + pytest verification suite
-  scripts/docs/…        # toolkit + verify.sh
+  scripts/docs/…        # toolkit + verify.sh + doc-impact/
   .github/workflows/…   # CI
 ```

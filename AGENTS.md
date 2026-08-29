@@ -66,6 +66,23 @@ cd "$tmp/projects" && uv sync
 cd "$tmp" && bash scripts/docs/verify.sh
 ```
 
+### Validating doc-impact changes specifically
+
+The doc-impact toolkit lives under
+`template/scripts/docs/doc-impact/` + `template/projects/tests/
+test_doc_impact.py`. When changing it:
+
+1. Render + sync (as above). The placeholder `live-expectations.yaml`
+   entries must parse and generate tests (4 examples covering
+   service/command/file/kubectl probe types).
+2. Run the battery in the render — non-network entries must pass or skip;
+   `pytest -m quick` must collect.
+3. Run `bash scripts/docs/verify.sh` in the render (golden must stay green —
+   the doc-impact tests are additive to the SSOT suite, never mutating it).
+4. Note: `doc-index.py` builds `doc-index.db` on demand — do NOT commit a
+   pre-built db into `template/`; each downstream project's hook maintains
+   its own.
+
 ## Editing the template repo itself
 
 - When adding files, follow the repo-layout rule: put shared scaffolding under

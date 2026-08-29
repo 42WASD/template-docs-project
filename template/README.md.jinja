@@ -31,6 +31,26 @@ copier update .      # 3-way merge in the latest template changes
 Reads `.copier-answers.yml` (records which template commit you're on), then
 merges in improvements without overwriting your own edits.
 
+## Keeping docs honest: the doc-impact toolkit
+
+If this project documents live infrastructure, docs can drift from reality.
+The template ships a two-part defense (see `AGENTS.md` for the full rule):
+
+1. **Smart diff** — describe what changed, get back the docs to review:
+   ```bash
+   cd projects
+   uv run python ../scripts/docs/doc-impact/impact_search.py "what changed"
+   ```
+   Backed by a **committed SQLite FTS5 index** (`scripts/docs/doc-impact/
+doc-index.db`) that self-updates via a post-commit hook. Enable the hook
+   once per clone: `bash scripts/docs/doc-impact/setup-git-hooks.sh`.
+2. **Live-state battery** — declarative claims in
+   `scripts/docs/doc-impact/live-expectations.yaml` (edit for your
+   project), asserted by pytest:
+   ```bash
+   cd projects && uv run pytest tests/test_doc_impact.py -q -m quick
+   ```
+
 ## The SSOT manifest
 
 `docs/reference-design/_sequence.yaml` is the single source of truth. All
@@ -55,10 +75,11 @@ scripts/docs/
   docs-generate-nav.py          # nav generator
   docs-generate-implementation.py
   verify.sh                     # one-command pipeline
+  doc-impact/                   # doc-vs-reality toolkit (see AGENTS.md)
   README.md                     # the technique guide
 projects/
-  pyproject.toml                # uv + pytest
-  tests/                        # golden + parity tests
+  pyproject.toml                # uv + pytest (+ testinfra, rank-bm25)
+  tests/                        # golden + parity + doc-impact tests
 .github/workflows/              # CI: verify + deploy pages
 ```
 
