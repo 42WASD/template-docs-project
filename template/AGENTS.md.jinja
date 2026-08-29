@@ -97,6 +97,27 @@ packages, writing to `/usr/lib`, `/usr/local`, `/var`, etc.):
 Rule of thumb: elevated work always goes through sudo; the user authenticates
 interactively.
 
+## Password-based SSH / remote commands (sshpass)
+
+When a remote host must be reached with a **password** (no key installed):
+
+1. **Never ask for the password in chat and never put it in a command line**
+   for the first connection — prompt the user to run it interactively (or use
+   key-based auth / BatchMode and let it fail cleanly).
+2. **Once the user has typed the password into the chat** (a later turn),
+   you may use `sshpass` to run subsequent commands non-interactively —
+   prefer reading it from the user's message into a shell variable rather
+   than inlining it:
+   ```bash
+   SSHPASS='<password-from-user>' sshpass -e ssh -o StrictHostKeyChecking=accept-new user@host 'command'
+   ```
+3. `sshpass -e` (env var) over `sshpass -p '<pw>'` — avoids the password
+   appearing in `ps`/shell history.
+4. If the command is a one-off fix, prefer installing your SSH key
+   (`ssh-copy-id`) so later turns need no password at all.
+5. Never echo the password back, never commit it, never store it in a file
+   inside the repo.
+
 ## Adding a new validation check
 
 1. Prefer `validate()` in `scripts/docs/docs_manifest.py` for structural
