@@ -63,6 +63,41 @@ def test_every_progress_key_maps_to_manifest(repo):
     assert stale == [], "stale progress.yaml keys: " + ", ".join(stale)
 
 
+def test_progress_statuses_are_flattened_for_lookup(repo):
+    """Nested progress.yaml must be flattened so status_of() can resolve paths.
+
+    Regression: load_progress() used to return the nested dict verbatim, but
+    status_of() looks status up by flat slash-paths (e.g.
+    "part/phase"). The two never matched, so a phase marked `done` in a nested
+    progress.yaml was silently rendered as `not-started` on the implementation
+    page. The generator must flatten nested status keys into slash-paths.
+    """
+    import importlib.util
+
+    gen_path = repo / "scripts" / "docs" / "docs-generate-implementation.py"
+    spec = importlib.util.spec_from_file_location("dgi", gen_path)
+    dgi = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dgi)
+
+    # Build a nested progress dict, as the documented format allows:
+    #   02-step-by-step-implementation:
+    #     create-the-project-repository: done
+    nested = {
+        "02-step-by-step-implementation": {
+            "create-the-project-repository": "done",
+        },
+    }
+    flat = dgi._flatten(nested)
+    assert flat == {
+        "02-step-by-step-implementation/create-the-project-repository": "done",
+    }
+    assert dgi.status_of(flat, "02-step-by-step-implementation/"
+                              "create-the-project-repository") == "done"
+    # A non-listed sub-path should inherit the default.
+    assert dgi.status_of(flat, "02-step-by-step-implementation/"
+                              "does-not-exist") == dgi.DEFAULT
+
+
 def _load_progress(repo):
     import yaml
     p = repo / "docs" / "implementation" / "progress.yaml"
